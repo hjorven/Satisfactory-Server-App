@@ -1,5 +1,6 @@
 import SwiftUI
 import Observation
+import WidgetKit
 
 @Observable
 @MainActor
@@ -56,12 +57,34 @@ final class ServerStore {
         if let s = defaults.string(forKey: "baseURL") { baseURL = URL(string: s) }
         manualAddress = defaults.string(forKey: "manualAddress") ?? ""
         remoteAddress = defaults.string(forKey: "remoteAddress") ?? ""
+        shareAddressesWithWidget()
     }
 
     private func persist() {
         defaults.set(baseURL?.absoluteString, forKey: "baseURL")
         defaults.set(manualAddress, forKey: "manualAddress")
         defaults.set(remoteAddress, forKey: "remoteAddress")
+        // Letzte Adresse im eigenen Netz merken, damit das Widget sie auch
+        // dann noch kennt, wenn die App gerade über Tailscale verbunden ist.
+        if let b = baseURL, b != normalizedURL(remoteAddress) {
+            defaults.set(b.absoluteString, forKey: "lastLocalURL")
+        }
+        shareAddressesWithWidget()
+    }
+
+    /// Gibt dem Widget die letzte Adresse im eigenen Netz und die
+    /// Remote-(Tailscale-)Adresse über die App Group weiter.
+    private func shareAddressesWithWidget() {
+        var urls: [String] = []
+        let candidates = [defaults.string(forKey: "lastLocalURL"),
+                          normalizedURL(remoteAddress)?.absoluteString,
+                          baseURL?.absoluteString]
+        for case let u? in candidates where !urls.contains(u) { urls.append(u) }
+        guard let shared = SharedConfig.defaults else { return }
+        if shared.stringArray(forKey: SharedConfig.serverURLsKey) != urls {
+            shared.set(urls, forKey: SharedConfig.serverURLsKey)
+            WidgetCenter.shared.reloadAllTimelines()
+        }
     }
 
     // MARK: - Verbindung

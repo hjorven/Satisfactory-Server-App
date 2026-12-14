@@ -15,7 +15,10 @@ targets:
     platform: iOS
     sources:
       - path: Sources
+      - path: Shared
       - path: Resources/Assets.xcassets
+    entitlements:
+      path: Entitlements/SatisfactoryServerApp.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hjorven.satisfactoryserverapp
@@ -48,6 +51,9 @@ targets:
     platform: iOS
     sources:
       - path: Widgets
+      - path: Shared
+    entitlements:
+      path: Entitlements/SatisfactoryWidgets.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hjorven.satisfactoryserverapp.widgets
@@ -60,6 +66,5 @@ targets:
         CFBundleDisplayName: Satisfactory
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
-        SatisServerURLs: $(SATIS_SERVER_URLS)
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
