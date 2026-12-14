@@ -5,8 +5,9 @@ feature IDs from the commit history.
 
 ## Control
 
-- [x] **#1 Save games and backups.** Load and delete saves, restore backups
-  (local or NAS) with one tap. (`/api/saves*`, `/api/backups`)
+- [x] **#1 Save games and backups.** Load and delete saves, restore a backup
+  with one tap. The server keeps backups locally and on a NAS; the app shows
+  both counts. (`/api/saves*`, `/api/backups`)
 - [x] **#2 Change server settings live.** Auto pause, save on disconnect,
   autosave interval. (`/api/settings`)
 - [x] **#3 Restart schedule.** Daily restart at a set time, optionally only
@@ -19,7 +20,7 @@ feature IDs from the commit history.
 ## Monitoring
 
 - [x] **#5 Map.** Native SwiftUI map with zoom and pan: players, markers,
-  vehicles, building footprints. (FRM `getPlayer`, `getMapMarkers`,
+  vehicles, building locations. (FRM `getPlayer`, `getMapMarkers`,
   `getFactory`, `getVehicles`)
 - [x] **#6 Production stats.** Items per minute produced and consumed, usage
   in percent. (FRM `getProdStats`)
