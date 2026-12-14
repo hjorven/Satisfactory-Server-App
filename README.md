@@ -14,20 +14,23 @@ Check and control a Satisfactory dedicated server from an iPhone.
 
 - Five tabs: Overview, Power, Players, Control and Settings. The interface
   text is in German.
-- Power chart of production and consumption over the last 15 minutes
-  (180 samples, one every 5 seconds), plus every circuit with capacity,
-  battery level and blown fuses.
+- Power chart of production and consumption: the last 180 samples, taken
+  about every 5 seconds while the app is open (roughly 15 minutes). Every
+  circuit with capacity, battery level and blown fuses.
 - Start, restart, stop and save the server. Keep the factory running while
   nobody is online, permanently or for 30 or 60 minutes.
-- Load and delete save games, start a backup and restore one from local disk
-  or the NAS.
+- Admin tools: load and delete save games, start and restore backups, change
+  auto pause and the autosave interval, list installed mods, plan a daily or
+  one-off restart, choose which events send an alert.
 - Map of the world (a 2048 x 2048 image) with players, map markers, vehicles
-  and building footprints. Pinch zoom stays anchored between your fingers.
+  and up to about 2000 building locations as dots. Pinch zoom stays anchored
+  between your fingers.
 - Players with health, last seen, tracked play time and distance walked.
-  Trains, vehicles and drones with derailment and autopilot status.
+  Production per item, trains, vehicles and drones (derailment, autopilot),
+  and the host machine's uptime, RAM, load and disk space.
 - Widgets for the home screen (small, medium, large) and the lock screen
   (circular, rectangular, inline) with server status, players online and the
-  power balance. They refresh every 20 minutes.
+  power balance. They ask iOS for a refresh every 20 minutes.
 
 ## The hard part
 
@@ -70,7 +73,9 @@ How the app finds the server, logs in and gets alerts is described in
 
 The source points to the IPA of the latest
 [GitHub release](https://github.com/hjorven/Satisfactory-Server-App/releases).
-The app only works together with the server-side web service, which is not
+The only release so far, v1.0.0, was built from an early commit and has few
+of the features above. Pushing a new version tag builds a current one (see
+below). The app only works together with the server-side web service, which is not
 public.
 
 ## Run locally
@@ -88,8 +93,8 @@ open SatisfactoryServerApp.xcodeproj
 Then run the `SatisfactoryServerApp` scheme on an iPhone simulator or a
 connected device.
 
-Without a Mac, push to `main` and download `Satisfactory.ipa` from the
-artifacts of the workflow run. To publish a release, push a version tag:
+Without a Mac, push to `main` and download the `Satisfactory-ipa` artifact
+(a zip with `Satisfactory.ipa` inside) from the workflow run. To publish a release, push a version tag:
 
 ```bash
 git tag v1.1.0

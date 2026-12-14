@@ -6,12 +6,14 @@ file lists every call the app makes, taken from `Sources/APIClient.swift` and
 this repository.
 
 Sessions use a cookie. Log in first (as guest or admin), then call the other
-endpoints with the same cookie. All request bodies are JSON.
+endpoints with the same cookie. Every request that is not a GET sends a JSON
+body, `{}` if there is nothing else to send.
 
 ## Errors
 
-- `401` with `{"error": "Bitte zuerst anmelden."}` means the session expired.
-  The app logs in again and repeats the poll.
+- `401` with `{"error": "Bitte zuerst anmelden."}` ("please log in first")
+  or with no `error` field means the session expired. During a status poll
+  the app logs in again; other calls show "not logged in".
 - `401` with any other `error` text (for example a missing game admin login)
   is shown to the user as is.
 - Any other non-2xx status with an `error` field is shown as that text,
@@ -21,11 +23,11 @@ endpoints with the same cookie. All request bodies are JSON.
 
 | Method | Path | Body | Notes |
 |---|---|---|---|
-| GET | `/api/health` | | Checked before every login. |
+| GET | `/api/health` | | Checked first when the app connects to an address. |
 | POST | `/api/login/guest` | `{}` | Read-only session. |
 | POST | `/api/login` | `{"password"}` | Admin session. Returns `{"role"}`. |
 | GET | `/api/game-auth` | | `{"authenticated": bool}` for the game admin. |
-| POST | `/api/game-auth` | `{"password"}` | Satisfactory admin password. Needed for save and simulation. |
+| POST | `/api/game-auth` | `{"password"}` | Satisfactory admin password. Needed for saving, save games, server settings and simulation. |
 | POST | `/api/game-auth/logout` | `{}` | |
 
 ## Status (polled every 5 s)
@@ -53,20 +55,23 @@ endpoints with the same cookie. All request bodies are JSON.
 
 ## Actions (admin)
 
-| Method | Path | Body | Timeout |
+The app only offers these to an admin. Rows marked "game admin" also need
+the game admin login.
+
+| Method | Path | Body | Notes |
 |---|---|---|---|
-| POST | `/api/control/start` | `{}` | 120 s |
-| POST | `/api/control/stop` | `{}` | 120 s |
-| POST | `/api/control/restart` | `{}` | 120 s |
-| POST | `/api/control/save` | `{}` | 120 s, needs game admin |
+| POST | `/api/control/start` | `{}` | 120 s timeout |
+| POST | `/api/control/stop` | `{}` | 120 s timeout |
+| POST | `/api/control/restart` | `{}` | 120 s timeout |
+| POST | `/api/control/save` | `{}` | 120 s timeout. Game admin. |
 | POST | `/api/simulation` | `{"mode", "minutes"}` | `mode` is `"run"` or `"pause"`; `minutes: 0` runs with no end. Needs game admin. |
-| GET | `/api/saves` | | Lists saves and sessions. The app asks only with game admin. |
-| POST | `/api/saves/<name>/load` | `{}` | 120 s |
-| DELETE | `/api/saves/<name>` | | |
+| GET | `/api/saves` | | Lists saves and sessions. Game admin. |
+| POST | `/api/saves/<name>/load` | `{}` | 120 s timeout. Game admin. |
+| DELETE | `/api/saves/<name>` | `{}` | Game admin. |
 | GET | `/api/backups` | | Backups plus status (last run, local count, NAS reachable, NAS count). |
 | POST | `/api/backups/run` | `{}` | |
-| POST | `/api/backups/<name>/restore` | `{}` | 180 s, stops and restarts the server |
-| GET / POST | `/api/settings` | `{"autoPause", "autoSaveOnDisconnect", "autosaveInterval"}` | |
+| POST | `/api/backups/<name>/restore` | `{}` | 180 s timeout. Stops and restarts the server. |
+| GET / POST | `/api/settings` | `{"autoPause", "autoSaveOnDisconnect", "autosaveInterval"}` | Game admin. |
 | GET / POST | `/api/alerts/config` | `{"power", "derail", "playerJoin", "playerLeave", "serverDown", "lowDisk", "lowDiskGB"}` | |
 | GET | `/api/alerts/history` | | `{"history": [{time, type, message}]}` |
 | GET / POST | `/api/schedule` | `{"enabled", "time", "skipIfPlayers", "warnMinutes"}` | Daily restart. |

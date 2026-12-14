@@ -24,7 +24,7 @@ Code: `ServerStore.startup()` and `autoDiscover()` in
 1. On launch the app tries the last address that worked.
 2. If that fails and a remote (Tailscale) address is set in Settings, it tries
    that one.
-3. With no saved address, it browses the local network for the Bonjour
+3. With no saved address, it shows the connect screen and browses the local network for the Bonjour
    service `_satisctl._tcp` for up to 5 seconds and uses the first answer.
    If nothing answers, it falls back to the remote address.
 
@@ -35,19 +35,22 @@ without a port gets `:3000`.
 
 | Level | How | Can do |
 |---|---|---|
-| Guest | automatic, no password | see everything |
-| Admin | password of the web service | start, stop, restart, backups, settings, restart schedule, alerts |
-| Game admin | Satisfactory admin password, on top of admin | save the game, run or pause the factory simulation |
+| Guest | automatic, no password | status, power, players, map, production, transport, host, alert history |
+| Admin | password of the web service | start, stop, restart, backups, mods, restart schedule, alert settings |
+| Game admin | Satisfactory admin password, on top of admin | save the game, list, load and delete saves, server settings, run or pause the factory simulation |
 
 Both passwords are stored in the iOS Keychain and used again on the next
-launch. The session is a cookie. When a request comes back with the web
-service's "please log in first" error, the app logs in again by itself.
+launch. The session is a cookie. When a status poll comes back with
+`401` and the web service's "please log in first" error (or no error text),
+the app connects and logs in again by itself. Other requests show the error
+instead.
 
 ## Polling
 
 While connected, the app asks for the overview, the power circuits, the
-players and the session info every 5 seconds. The last 180 samples (about 15 minutes) feed the
-power chart. Pull to refresh does the same request once. Other screens (map,
+players and the session info, then waits 5 seconds and starts again. The
+last 180 samples feed the power chart. They are kept in memory only, so the
+chart starts empty every time the app opens. Pull to refresh runs the same requests once. Other screens (map,
 production, backups and so on) load their data when they open.
 
 ## Alerts
@@ -67,5 +70,5 @@ Code: [`Widgets/SatisfactoryWidgetBundle.swift`](../Widgets/SatisfactoryWidgetBu
 
 The widget extension runs on its own and does not share settings with the
 app. It logs in as a guest, reads `/api/overview` and `/api/players`, and asks
-again after 20 minutes. Its server addresses are a fixed list in
+iOS to run it again after 20 minutes. Its server addresses are a fixed list in
 `Fetcher.bases`, tried in order: home network first, then Tailscale.
