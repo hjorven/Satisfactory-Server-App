@@ -73,8 +73,18 @@ Code: [`Widgets/SatisfactoryWidgetBundle.swift`](../Widgets/SatisfactoryWidgetBu
 
 The widget extension runs on its own and does not share settings with the
 app. It logs in as a guest, reads `/api/overview` and `/api/players`, and asks
-iOS to run it again after 20 minutes. It tries the addresses in
-`Fetcher.bases` in order. They come from the build setting
-`SATIS_SERVER_URLS` (CI: repository secret), which `project.yml` writes into
-the widget's Info.plist as `SatisServerURLs`. No address is stored in the
-code.
+iOS to run it again after 20 minutes.
+
+It gets its server addresses from the app. On launch and every time the app
+saves its connection settings, it writes the last address in the home network,
+the Tailscale address and the current address into the shared App Group
+defaults and reloads the widget
+([`Shared/SharedConfig.swift`](../Shared/SharedConfig.swift)). The widget
+tries them in that order. So the widget only works after the app has
+connected once, and no address is stored in the code or the IPA.
+
+SideStore and AltStore rename App Groups when they sign the app (they add the
+team ID). `SharedConfig.appGroup` reads the real name from the bundle's
+`embedded.mobileprovision`, then from `ALTAppGroups` in Info.plist (written by
+AltStore and older SideStore versions), and falls back to
+`group.com.hjorven.satisfactoryserverapp` for Xcode builds.
