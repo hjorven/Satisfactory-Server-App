@@ -34,11 +34,17 @@ private struct WOverview: Decodable {
 private struct WPlayer: Decodable { var Online: Bool }
 
 enum Fetcher {
-    // Persönliches Ein-Server-Setup: Adressen fest hinterlegt (LAN zuerst, dann Tailscale).
-    static let bases: [URL] = [
-        URL(string: "http://192.168.178.99:3000")!,
-        URL(string: "https://satisfactory-server.tail5c967f.ts.net")!
-    ]
+    // Server addresses come from the build setting SATIS_SERVER_URLS
+    // (comma-separated, home network first, then Tailscale), written into the
+    // widget's Info.plist as SatisServerURLs. CI fills it from a repository
+    // secret, so no address is stored in the source code.
+    static let bases: [URL] = {
+        let raw = Bundle.main.object(forInfoDictionaryKey: "SatisServerURLs") as? String ?? ""
+        return raw
+            .split(whereSeparator: { $0 == "," || $0 == " " })
+            .compactMap { URL(string: String($0)) }
+            .filter { $0.scheme == "http" || $0.scheme == "https" }
+    }()
 
     static func fetch() async -> WidgetData {
         for base in bases {
