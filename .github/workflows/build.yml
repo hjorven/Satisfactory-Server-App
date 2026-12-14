@@ -56,8 +56,11 @@ jobs:
             "$PAYLOAD_APP/PlugIns/SatisfactoryWidgets.appex"
           codesign --force --sign - --entitlements Entitlements/SatisfactoryServerApp.entitlements \
             "$PAYLOAD_APP"
-          codesign -d --entitlements - "$PAYLOAD_APP/PlugIns/SatisfactoryWidgets.appex"
-          codesign -d --entitlements - "$PAYLOAD_APP"
+          # Abbrechen, wenn die App Group nicht in der Signatur gelandet ist.
+          for B in "$PAYLOAD_APP/PlugIns/SatisfactoryWidgets.appex" "$PAYLOAD_APP"; do
+            codesign -d --entitlements - "$B" 2>&1 | tee /tmp/ent.txt
+            grep -q "group.com.hjorven.satisfactoryserverapp" /tmp/ent.txt
+          done
           (cd build && zip -r -y Satisfactory.ipa Payload > /dev/null)
           ls -la build/Satisfactory.ipa
 
