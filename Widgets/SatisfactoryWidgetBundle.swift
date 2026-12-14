@@ -34,17 +34,11 @@ private struct WOverview: Decodable {
 private struct WPlayer: Decodable { var Online: Bool }
 
 enum Fetcher {
-    // Server addresses come from the build setting SATIS_SERVER_URLS
-    // (comma-separated, home network first, then Tailscale), written into the
-    // widget's Info.plist as SatisServerURLs. CI fills it from a repository
-    // secret, so no address is stored in the source code.
-    static let bases: [URL] = {
-        let raw = Bundle.main.object(forInfoDictionaryKey: "SatisServerURLs") as? String ?? ""
-        return raw
-            .split(whereSeparator: { $0 == "," || $0 == " " })
-            .compactMap { URL(string: String($0)) }
-            .filter { $0.scheme == "http" || $0.scheme == "https" }
-    }()
+    // Die App legt ihre Server-Adressen in der App Group ab (zuletzt
+    // funktionierende zuerst, dann Tailscale). Im Code steht keine Adresse.
+    static var bases: [URL] {
+        SharedConfig.serverURLs.filter { $0.scheme == "http" || $0.scheme == "https" }
+    }
 
     static func fetch() async -> WidgetData {
         for base in bases {
@@ -94,6 +88,7 @@ struct SatisEntry: TimelineEntry {
 struct SatisProvider: TimelineProvider {
     func placeholder(in context: Context) -> SatisEntry { SatisEntry(date: .now, data: .placeholder) }
     func getSnapshot(in context: Context, completion: @escaping (SatisEntry) -> Void) {
+        if context.isPreview { completion(placeholder(in: context)); return }
         Task { completion(SatisEntry(date: .now, data: await Fetcher.fetch())) }
     }
     func getTimeline(in context: Context, completion: @escaping (Timeline<SatisEntry>) -> Void) {
