@@ -19,14 +19,14 @@ struct SettingsView: View {
                 }
 
                 Section("Manuelle Adresse") {
-                    TextField("192.168.178.99", text: $store.manualAddress)
+                    TextField("z. B. 192.168.1.20", text: $store.manualAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                     Button("Verbinden") { Task { await store.connectManual() } }
                 }
 
                 Section("Remote (Tailscale)") {
-                    TextField("z. B. 100.69.24.59 oder <name>.ts.net", text: $store.remoteAddress)
+                    TextField("z. B. 100.64.0.1 oder <name>.ts.net", text: $store.remoteAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                     Button("Über Tailscale verbinden") { Task { await store.connectRemote() } }
@@ -38,7 +38,7 @@ struct SettingsView: View {
                 Section("Admin-Zugang") {
                     if store.isAdmin {
                         LabeledContent("Rolle", value: "Admin")
-                        Button("Abmelden (nur Ansicht)", role: .destructive) { store.logoutAdmin() }
+                        Button("Abmelden (nur Ansicht)", role: .destructive) { Task { await store.logoutAdmin() } }
                     } else {
                         SecureField("Admin-Passwort", text: $adminPassword)
                         Button("Als Admin anmelden") {

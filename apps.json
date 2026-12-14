@@ -11,7 +11,7 @@
       "subtitle": "Server-Monitor & Steuerung",
       "version": "1.0.0",
       "versionDate": "2026-10-31",
-      "versionDescription": "Erste Version: Übersicht, Strom, Steuerung, Auto-Discovery.",
+      "versionDescription": "Karte, Widgets, Spielstände und Backups, Spieler-Statistiken, Produktion, Transport, Host-Monitor, Alarm-Center, Neustart-Zeitplan, Mods, Server-Einstellungen.",
       "downloadURL": "https://github.com/hjorven/Satisfactory-Server-App/releases/latest/download/Satisfactory.ipa",
       "localizedDescription": "Übersicht, Strom-Monitoring und Steuerung für deinen Satisfactory-Dedicated-Server. Findet den Server automatisch im WLAN.",
       "iconURL": "https://raw.githubusercontent.com/hjorven/Satisfactory-Server-App/main/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png",

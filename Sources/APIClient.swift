@@ -79,6 +79,10 @@ final class APIClient {
         try await request(base, "api/login/guest", method: "POST")
     }
 
+    func logout(_ base: URL) async throws {
+        try await request(base, "api/logout", method: "POST")
+    }
+
     func login(_ base: URL, password: String) async throws -> LoginResponse {
         try JSONDecoder().decode(LoginResponse.self, from: try await request(base, "api/login", method: "POST", body: ["password": password]))
     }

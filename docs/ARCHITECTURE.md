@@ -45,6 +45,9 @@ launch. The session is a cookie. When a status poll comes back with
 the app connects and logs in again by itself. Other requests show the error
 instead.
 
+Logging out as admin calls `/api/logout` and then logs in again as a guest,
+so the server ends the admin session as well.
+
 ## Polling
 
 While connected, the app asks for the overview, the power circuits, the
@@ -70,5 +73,8 @@ Code: [`Widgets/SatisfactoryWidgetBundle.swift`](../Widgets/SatisfactoryWidgetBu
 
 The widget extension runs on its own and does not share settings with the
 app. It logs in as a guest, reads `/api/overview` and `/api/players`, and asks
-iOS to run it again after 20 minutes. Its server addresses are a fixed list in
-`Fetcher.bases`, tried in order: home network first, then Tailscale.
+iOS to run it again after 20 minutes. It tries the addresses in
+`Fetcher.bases` in order. They come from the build setting
+`SATIS_SERVER_URLS` (CI: repository secret), which `project.yml` writes into
+the widget's Info.plist as `SatisServerURLs`. No address is stored in the
+code.
