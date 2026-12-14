@@ -60,5 +60,6 @@ targets:
         CFBundleDisplayName: Satisfactory
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        SatisServerURLs: $(SATIS_SERVER_URLS)
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true

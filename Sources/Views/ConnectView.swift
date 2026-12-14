@@ -33,7 +33,7 @@ struct ConnectView: View {
                 GlassCard {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Manuell").font(.headline)
-                        TextField("z. B. 192.168.178.99", text: $store.manualAddress)
+                        TextField("z. B. 192.168.1.20", text: $store.manualAddress)
                             .textFieldStyle(.roundedBorder)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
