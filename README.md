@@ -100,12 +100,14 @@ git tag v1.1.0
 git push origin v1.1.0
 ```
 
-The widget cannot read the app's settings, so it gets its server addresses at
-build time from the build setting `SATIS_SERVER_URLS` (comma-separated, home
-network first, then Tailscale). In CI it comes from the repository secret of
-the same name; locally pass it to `xcodebuild` or set it in Xcode. Without it
-the widget shows the server as unreachable. See `Fetcher.bases` in
-[`Widgets/SatisfactoryWidgetBundle.swift`](Widgets/SatisfactoryWidgetBundle.swift).
+The app shares its server addresses with the widget through the App Group
+`group.com.hjorven.satisfactoryserverapp`
+([`Shared/SharedConfig.swift`](Shared/SharedConfig.swift)). When you build
+in Xcode, your signing team needs that App Group; a free personal team may
+not offer it. In CI the build is
+unsigned; the workflow only adds an ad-hoc signature so the App Group
+entitlements from [`Entitlements/`](Entitlements) are inside the IPA, and
+SideStore or AltStore sign it properly on install.
 
 ## Project structure
 
@@ -121,6 +123,8 @@ Satisfactory-Server-App/
 │   ├── Models.swift             JSON models
 │   └── Views/                   one SwiftUI view per screen
 ├── Widgets/                     WidgetKit extension
+├── Shared/                      code used by app and widget (App Group)
+├── Entitlements/                App Group entitlements for both targets
 ├── Resources/Assets.xcassets    app icon, accent colour, world map
 ├── .github/workflows/build.yml  build, release, apps.json update
 ├── apps.json                    SideStore/AltStore source (German text)
