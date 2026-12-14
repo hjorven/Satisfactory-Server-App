@@ -149,10 +149,23 @@ final class ServerStore {
         }
     }
 
-    func logoutAdmin() {
+    func logoutAdmin() async {
         Keychain.delete("adminPassword")
         role = "guest"
         gameAuthed = false
+        guard let url = baseURL else { return }
+        // Die Admin-Sitzung lebt im Cookie. Polling anhalten, damit keine alte
+        // Antwort die Rolle zurück auf "admin" setzt, serverseitig abmelden,
+        // das lokale Cookie auf jeden Fall löschen (auch wenn der Server nicht
+        // erreichbar war) und als Gast neu anmelden.
+        pollTask?.cancel()
+        try? await APIClient.shared.logout(url)
+        for cookie in HTTPCookieStorage.shared.cookies(for: url) ?? [] {
+            HTTPCookieStorage.shared.deleteCookie(cookie)
+        }
+        try? await APIClient.shared.loginGuest(url)
+        lastError = nil
+        startPolling()
     }
 
     // MARK: - Satisfactory-Spiel-Admin
@@ -287,7 +300,7 @@ final class ServerStore {
             if powerHistory.count > maxHistory {
                 powerHistory.removeFirst(powerHistory.count - maxHistory)
             }
-            if let r = overview.role { self.role = r }
+            if let r = overview.role, !Task.isCancelled { self.role = r }
             if connectionState != .connected { connectionState = .connected }
         } catch APIError.unauthorized {
             // Sitzung abgelaufen – neu anmelden

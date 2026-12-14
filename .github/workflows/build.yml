@@ -4,6 +4,8 @@ on:
   push:
     branches: [ main ]
     tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
 
 permissions:
@@ -28,6 +30,8 @@ jobs:
         run: xcodegen generate
 
       - name: Build (unsigniert)
+        env:
+          SATIS_SERVER_URLS: ${{ secrets.SATIS_SERVER_URLS }}
         run: |
           set -eo pipefail
           xcodebuild \
@@ -38,6 +42,7 @@ jobs:
             -destination 'generic/platform=iOS' \
             -archivePath build/App.xcarchive \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CODE_SIGN_ENTITLEMENTS="" \
+            SATIS_SERVER_URLS="$SATIS_SERVER_URLS" \
             archive
 
       - name: IPA paketieren
