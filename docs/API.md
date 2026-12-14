@@ -26,6 +26,7 @@ body, `{}` if there is nothing else to send.
 | GET | `/api/health` | | Checked first when the app connects to an address. |
 | POST | `/api/login/guest` | `{}` | Read-only session. |
 | POST | `/api/login` | `{"password"}` | Admin session. Returns `{"role"}`. |
+| POST | `/api/logout` | `{}` | Ends the session and clears the cookie. |
 | GET | `/api/game-auth` | | `{"authenticated": bool}` for the game admin. |
 | POST | `/api/game-auth` | `{"password"}` | Satisfactory admin password. Needed for saving, save games, server settings and simulation. |
 | POST | `/api/game-auth/logout` | `{}` | |
