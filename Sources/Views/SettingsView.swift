@@ -38,7 +38,7 @@ struct SettingsView: View {
                 Section("Admin-Zugang") {
                     if store.isAdmin {
                         LabeledContent("Rolle", value: "Admin")
-                        Button("Abmelden (nur Ansicht)", role: .destructive) { store.logoutAdmin() }
+                        Button("Abmelden (nur Ansicht)", role: .destructive) { Task { await store.logoutAdmin() } }
                     } else {
                         SecureField("Admin-Passwort", text: $adminPassword)
                         Button("Als Admin anmelden") {

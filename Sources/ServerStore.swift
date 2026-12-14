@@ -149,10 +149,16 @@ final class ServerStore {
         }
     }
 
-    func logoutAdmin() {
+    func logoutAdmin() async {
         Keychain.delete("adminPassword")
         role = "guest"
         gameAuthed = false
+        guard let url = baseURL else { return }
+        // Die Admin-Sitzung lebt im Cookie: serverseitig beenden und als Gast
+        // neu anmelden, sonst setzt der nächste Poll die Rolle wieder auf "admin".
+        try? await APIClient.shared.logout(url)
+        try? await APIClient.shared.loginGuest(url)
+        await refresh()
     }
 
     // MARK: - Satisfactory-Spiel-Admin
