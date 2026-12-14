@@ -73,9 +73,7 @@ How the app finds the server, logs in and gets alerts is described in
 
 The source points to the IPA of the latest
 [GitHub release](https://github.com/hjorven/Satisfactory-Server-App/releases).
-The only release so far, v1.0.0, was built from an early commit and has few
-of the features above. Pushing a new version tag builds a current one (see
-below). The app only works together with the server-side web service, which is not
+The app only works together with the server-side web service, which is not
 public.
 
 ## Run locally
@@ -93,18 +91,21 @@ open SatisfactoryServerApp.xcodeproj
 Then run the `SatisfactoryServerApp` scheme on an iPhone simulator or a
 connected device.
 
-Without a Mac, push to `main` and download the `Satisfactory-ipa` artifact
-(a zip with `Satisfactory.ipa` inside) from the workflow run. To publish a release, push a version tag:
+Without a Mac, open a pull request or push to `main` and download the
+`Satisfactory-ipa` artifact (a zip with `Satisfactory.ipa` inside) from the
+workflow run. To publish a release, push a version tag:
 
 ```bash
 git tag v1.1.0
 git push origin v1.1.0
 ```
 
-The widget cannot read the app's settings, so its server addresses are set in
-code (`Fetcher.bases` in
-[`Widgets/SatisfactoryWidgetBundle.swift`](Widgets/SatisfactoryWidgetBundle.swift)).
-Change them before you build for another server.
+The widget cannot read the app's settings, so it gets its server addresses at
+build time from the build setting `SATIS_SERVER_URLS` (comma-separated, home
+network first, then Tailscale). In CI it comes from the repository secret of
+the same name; locally pass it to `xcodebuild` or set it in Xcode. Without it
+the widget shows the server as unreachable. See `Fetcher.bases` in
+[`Widgets/SatisfactoryWidgetBundle.swift`](Widgets/SatisfactoryWidgetBundle.swift).
 
 ## Project structure
 
